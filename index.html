@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Blog Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2 class="sidebar-logo">📝 BlogGen</h2>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <span>☰</span>
+            </button>
+        </div>
+        <nav class="sidebar-nav">
+            <ul class="nav-menu">
+                <li>
+                    <a href="#" class="nav-item active" data-page="home" id="navHome">
+                        <span class="nav-icon">🏠</span>
+                        <span class="nav-text">Home</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" data-page="account" id="navAccount">
+                        <span class="nav-icon">👤</span>
+                        <span class="nav-text">Account</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" data-page="profile" id="navProfile">
+                        <span class="nav-icon">📋</span>
+                        <span class="nav-text">Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" data-page="customize" id="navCustomize">
+                        <span class="nav-icon">🎨</span>
+                        <span class="nav-text">Customize</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" data-page="previous-blogs" id="navPreviousBlogs">
+                        <span class="nav-icon">📚</span>
+                        <span class="nav-text">Your Previous Blogs</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Sidebar Overlay (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <span>☰</span>
+            </button>
+            <h1 class="logo">AI Blog Generator</h1>
+            <button class="medium-connect-btn" id="mediumConnectBtn">
+                <span>📝</span> Connect to Medium
+            </button>
+        </header>
+
+        <!-- Suggestion Bar (Top Right) -->
+        <div class="suggestion-bar">
+            <button class="suggestion-toggle" id="suggestionToggle">
+                <span>💡</span> Trending Topics
+            </button>
+            <div class="suggestion-panel" id="suggestionPanel">
+                <div class="suggestion-header">
+                    <h3>Trending Topics</h3>
+                    <button class="close-btn" id="closeSuggestions">&times;</button>
+                </div>
+                <div class="suggestion-categories" id="suggestionCategories">
+                    <!-- Categories will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="main-content" id="mainContent">
+            <!-- Home Page (Default) -->
+            <div class="page-content active" id="pageHome">
+            <!-- Ask Bar -->
+            <div class="ask-section">
+                <div class="ask-bar-container">
+                    <input 
+                        type="text" 
+                        id="topicInput" 
+                        class="ask-input" 
+                        placeholder="What topic would you like to write about?"
+                        autocomplete="off"
+                    >
+                    <button class="ask-button" id="askButton">
+                        Generate Blog
+                    </button>
+                </div>
+            </div>
+
+            <!-- Blog Display Area -->
+            <div class="blog-display" id="blogDisplay">
+                <div class="welcome-message">
+                    <h2>Welcome to AI Blog Generator</h2>
+                    <p>Enter a topic above or choose from trending suggestions to get started!</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons for Generated Blog -->
+            <div class="blog-actions" id="blogActions" style="display: none;">
+                <button class="action-btn request-changes-btn" id="requestChangesBtn">
+                    <span>✏️</span> Request Changes
+                </button>
+                <button class="action-btn medium-publish-btn" id="publishToMediumBtn">
+                    <span>📝</span> Publish to Medium
+                </button>
+                <button class="action-btn download-btn" id="downloadBlogBtn">
+                    <span>💾</span> Download Blog
+                </button>
+                <button class="action-btn copy-btn" id="copyBlogBtn">
+                    <span>📋</span> Copy Content
+                </button>
+            </div>
+            </div>
+
+            <!-- Account Page -->
+            <div class="page-content" id="pageAccount">
+                <div class="page-header">
+                    <h2>Account Settings</h2>
+                </div>
+                <div class="account-content">
+                    <div class="account-section">
+                        <h3>Medium Connection</h3>
+                        <div class="account-info">
+                            <p><strong>Status:</strong> <span id="accountMediumStatus">Not Connected</span></p>
+                            <p><strong>Email:</strong> <span id="accountEmail">-</span></p>
+                            <button class="account-action-btn" id="accountConnectBtn">Connect Medium Account</button>
+                        </div>
+                    </div>
+                    <div class="account-section">
+                        <h3>API Settings</h3>
+                        <div class="account-info">
+                            <p><strong>OpenAI API:</strong> <span id="accountApiStatus">Not Configured</span></p>
+                            <button class="account-action-btn" id="accountApiBtn">Configure API Key</button>
+                        </div>
+                    </div>
+                    <div class="account-section">
+                        <h3>Data Management</h3>
+                        <div class="account-info">
+                            <button class="account-action-btn" id="exportDataBtn">Export My Data</button>
+                            <button class="account-action-btn danger" id="clearDataBtn">Clear All Data</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div class="page-content" id="pageProfile">
+                <div class="page-header">
+                    <h2>Your Profile</h2>
+                </div>
+                <div class="profile-content">
+                    <div class="profile-card">
+                        <div class="profile-avatar">
+                            <span>👤</span>
+                        </div>
+                        <h3 id="profileName">Blog Writer</h3>
+                        <p id="profileEmail">No email set</p>
+                    </div>
+                    <div class="profile-section">
+                        <h3>Profile Information</h3>
+                        <form class="profile-form" id="profileForm">
+                            <div class="form-group">
+                                <label for="profileDisplayName">Display Name</label>
+                                <input type="text" id="profileDisplayName" placeholder="Your display name">
+                            </div>
+                            <div class="form-group">
+                                <label for="profileBio">Bio</label>
+                                <textarea id="profileBio" rows="4" placeholder="Tell us about yourself..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="profileWebsite">Website</label>
+                                <input type="url" id="profileWebsite" placeholder="https://yourwebsite.com">
+                            </div>
+                            <button type="submit" class="submit-button">Save Profile</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customize Page -->
+            <div class="page-content" id="pageCustomize">
+                <div class="page-header">
+                    <h2>Customize Settings</h2>
+                </div>
+                <div class="customize-content">
+                    <div class="customize-section">
+                        <h3>Default Blog Settings</h3>
+                        <form class="customize-form" id="customizeForm">
+                            <div class="form-group">
+                                <label for="defaultWordCount">Default Word Count</label>
+                                <select id="defaultWordCount">
+                                    <option value="500">500 words</option>
+                                    <option value="1000" selected>1000 words</option>
+                                    <option value="1500">1500 words</option>
+                                    <option value="2000">2000+ words</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="defaultTone">Default Tone</label>
+                                <select id="defaultTone">
+                                    <option value="Professional">Professional</option>
+                                    <option value="Casual" selected>Casual</option>
+                                    <option value="Friendly">Friendly</option>
+                                    <option value="Inspirational">Inspirational</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="defaultContentType">Default Content Type</label>
+                                <select id="defaultContentType">
+                                    <option value="blog" selected>Blog Post</option>
+                                    <option value="article">Article</option>
+                                    <option value="essay">Essay</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="defaultIncludeImage" checked>
+                                    <span>Always include image by default</span>
+                                </label>
+                            </div>
+                            <button type="submit" class="submit-button">Save Settings</button>
+                        </form>
+                    </div>
+                    
+                    <div class="customize-section">
+                        <h3>Color & Theme Customization</h3>
+                        <form class="customize-form" id="themeForm">
+                            <div class="form-group">
+                                <label for="themePreset">Theme Preset</label>
+                                <select id="themePreset">
+                                    <option value="pastel-green" selected>Pastel Green (Default)</option>
+                                    <option value="ocean-blue">Ocean Blue</option>
+                                    <option value="sunset-orange">Sunset Orange</option>
+                                    <option value="lavender-purple">Lavender Purple</option>
+                                    <option value="rose-pink">Rose Pink</option>
+                                    <option value="custom">Custom Colors</option>
+                                </select>
+                            </div>
+                            
+                            <div id="customColorOptions" style="display: none;">
+                                <div class="form-group">
+                                    <label for="primaryColor">Primary Color</label>
+                                    <div class="color-picker-group">
+                                        <input type="color" id="primaryColor" value="#E8F5E9">
+                                        <input type="text" id="primaryColorText" value="#E8F5E9" class="color-text-input">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="secondaryColor">Secondary Color</label>
+                                    <div class="color-picker-group">
+                                        <input type="color" id="secondaryColor" value="#C8E6C9">
+                                        <input type="text" id="secondaryColorText" value="#C8E6C9" class="color-text-input">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="accentColor">Accent Color</label>
+                                    <div class="color-picker-group">
+                                        <input type="color" id="accentColor" value="#A5D6A7">
+                                        <input type="text" id="accentColorText" value="#A5D6A7" class="color-text-input">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="darkColor">Dark Color</label>
+                                    <div class="color-picker-group">
+                                        <input type="color" id="darkColor" value="#2E7D32">
+                                        <input type="text" id="darkColorText" value="#2E7D32" class="color-text-input">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="theme-preview">
+                                <h4>Preview</h4>
+                                <div class="preview-box">
+                                    <div class="preview-primary">Primary</div>
+                                    <div class="preview-secondary">Secondary</div>
+                                    <div class="preview-accent">Accent</div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="submit-button">Apply Theme</button>
+                            <button type="button" class="cancel-button" id="resetThemeBtn">Reset to Default</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Previous Blogs Page -->
+            <div class="page-content" id="pagePreviousBlogs">
+                <div class="page-header">
+                    <h2>Your Previous Blogs</h2>
+                    <button class="filter-btn" id="filterBlogsBtn">Filter</button>
+                </div>
+                <div class="blogs-content">
+                    <div class="blogs-list" id="blogsList">
+                        <div class="empty-state">
+                            <p>📝 No blogs yet</p>
+                            <p>Start creating your first blog to see it here!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer with Options -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Create Content</h3>
+                    <button class="footer-btn" id="createArticleBtn">
+                        <span>✍️</span> Create Article
+                    </button>
+                    <button class="footer-btn" id="createEssayBtn">
+                        <span>📄</span> Create Essay
+                    </button>
+                </div>
+                <div class="footer-section">
+                    <h3>Need Help?</h3>
+                    <button class="footer-btn" id="helpBtn">
+                        <span>❓</span> Get Help
+                    </button>
+                    <button class="footer-btn" id="faqBtn">
+                        <span>📚</span> FAQ
+                    </button>
+                </div>
+            </div>
+        </footer>
+
+        <!-- AI Questions Modal -->
+        <div class="modal-overlay" id="modalOverlay">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Customize Your Blog</h2>
+                    <button class="close-btn" id="closeModal">&times;</button>
+                </div>
+                <form id="blogForm" class="blog-form">
+                    <!-- Content Type -->
+                    <div class="form-group">
+                        <label for="contentType">Content Type</label>
+                        <select id="contentType" name="contentType" required>
+                            <option value="blog" selected>Blog Post</option>
+                            <option value="article">Article</option>
+                            <option value="essay">Essay</option>
+                        </select>
+                    </div>
+
+                    <!-- Word Count -->
+                    <div class="form-group">
+                        <label for="wordCount">Word Count</label>
+                        <select id="wordCount" name="wordCount" required>
+                            <option value="500">500 words</option>
+                            <option value="1000" selected>1000 words</option>
+                            <option value="1500">1500 words</option>
+                            <option value="2000">2000+ words</option>
+                        </select>
+                    </div>
+
+                    <!-- Tone -->
+                    <div class="form-group">
+                        <label for="tone">Tone</label>
+                        <select id="tone" name="tone" required>
+                            <option value="Professional">Professional</option>
+                            <option value="Casual" selected>Casual</option>
+                            <option value="Friendly">Friendly</option>
+                            <option value="Inspirational">Inspirational</option>
+                        </select>
+                    </div>
+
+                    <!-- Picture Preference -->
+                    <div class="form-group">
+                        <label for="includePicture">Include Animated Picture?</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="includePicture" value="yes" checked>
+                                <span>Yes</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="includePicture" value="no">
+                                <span>No</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-actions">
+                        <button type="submit" class="submit-button" id="submitButton">
+                            Generate Blog
+                        </button>
+                        <button type="button" class="cancel-button" id="cancelButton">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Medium Connection Modal -->
+        <div class="modal-overlay" id="mediumModalOverlay">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Connect to Medium</h2>
+                    <button class="close-btn" id="closeMediumModal">&times;</button>
+                </div>
+                <div class="medium-connection-content">
+                    <div class="permission-info">
+                        <h3>Permissions Required</h3>
+                        <p>To publish to Medium, we need permission to:</p>
+                        <ul>
+                            <li>✅ Create and publish posts on your behalf</li>
+                            <li>✅ Read your profile information</li>
+                            <li>✅ Access your publication (if applicable)</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Connection Options -->
+                    <div class="connection-options">
+                        <div class="connection-divider">
+                            <span>Choose Connection Method</span>
+                        </div>
+                        
+                        <!-- Google Sign-in Option -->
+                        <button type="button" class="google-signin-btn" id="googleSignInBtn">
+                            <svg width="18" height="18" viewBox="0 0 18 18" style="margin-right: 8px;">
+                                <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+                                <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+                                <path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.348 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/>
+                                <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.163 6.656 3.58 9 3.58z"/>
+                            </svg>
+                            Continue with Google
+                        </button>
+                        
+                        <div class="connection-divider">
+                            <span>Or</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Manual Token Entry -->
+                    <form id="mediumConnectionForm" class="medium-form">
+                        <div class="form-group">
+                            <label for="mediumEmail">Email Address</label>
+                            <input 
+                                type="email" 
+                                id="mediumEmail" 
+                                name="email" 
+                                placeholder="Enter your email"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="mediumAccessToken">Medium Access Token</label>
+                            <input 
+                                type="text" 
+                                id="mediumAccessToken" 
+                                name="accessToken" 
+                                placeholder="Enter your Medium access token"
+                                required
+                            >
+                            <small>
+                                <a href="https://medium.com/me/settings/security" target="_blank">
+                                    Get your access token from Medium Settings
+                                </a>
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label for="mediumUsername">Medium Username (optional)</label>
+                            <input 
+                                type="text" 
+                                id="mediumUsername" 
+                                name="username" 
+                                placeholder="Your Medium username"
+                            >
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-button">
+                                Connect Account
+                            </button>
+                            <button type="button" class="cancel-button" id="cancelMediumBtn">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Publish Permission Modal -->
+        <div class="modal-overlay" id="publishPermissionModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Publish to Medium</h2>
+                    <button class="close-btn" id="closePublishModal">&times;</button>
+                </div>
+                <div class="publish-permission-content">
+                    <div class="permission-warning">
+                        <h3>⚠️ Publishing Confirmation</h3>
+                        <p>You are about to publish this content to Medium. Please review the following:</p>
+                    </div>
+                    
+                    <div class="publish-details">
+                        <div class="detail-item">
+                            <strong>Title:</strong> <span id="publishTitle"></span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Content Type:</strong> <span id="publishContentType"></span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Keywords:</strong> 
+                            <div class="keywords-container" id="publishKeywords"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="keyword-suggestions">
+                        <h4>🎯 Suggested Keywords for Better Reach:</h4>
+                        <div class="suggested-keywords" id="suggestedKeywords"></div>
+                        <button type="button" class="generate-keywords-btn" id="generateKeywordsBtn">
+                            Generate More Keywords
+                        </button>
+                    </div>
+                    
+                    <div class="publish-options">
+                        <div class="form-group">
+                            <label>
+                                <input type="radio" name="publishStatus" value="draft" checked>
+                                <span>Save as Draft (Recommended for first-time publishers)</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="publishStatus" value="public">
+                                <span>Publish Immediately</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="submit-button" id="confirmPublishBtn">
+                            Confirm & Publish
+                        </button>
+                        <button type="button" class="cancel-button" id="cancelPublishBtn">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Request Changes Modal -->
+        <div class="modal-overlay" id="requestChangesModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Request Changes to Blog</h2>
+                    <button class="close-btn" id="closeRequestChangesModal">&times;</button>
+                </div>
+                <div class="request-changes-content">
+                    <p>What changes would you like to make to your blog? Describe your requirements below:</p>
+                    <form id="requestChangesForm">
+                        <div class="form-group">
+                            <label for="changeRequest">Change Request</label>
+                            <textarea 
+                                id="changeRequest" 
+                                rows="6" 
+                                placeholder="e.g., Make it more engaging, add more examples, change the tone to be more formal, add a section about..."
+                                required
+                            ></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="submit-button" id="applyChangesBtn">
+                                Apply Changes
+                            </button>
+                            <button type="button" class="cancel-button" id="cancelChangesBtn">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Modal -->
+        <div class="modal-overlay" id="helpModalOverlay">
+            <div class="modal-content help-modal">
+                <div class="modal-header">
+                    <h2>Help & Support</h2>
+                    <button class="close-btn" id="closeHelpModal">&times;</button>
+                </div>
+                <div class="help-content">
+                    <h3>How to Use</h3>
+                    <ol>
+                        <li>Enter a topic in the ask bar or select from trending topics</li>
+                        <li>Choose your preferences (word count, tone, image)</li>
+                        <li>Click "Generate Blog" to create your content</li>
+                        <li>Publish to Medium or download your blog</li>
+                    </ol>
+                    
+                    <h3>Creating Articles vs Essays</h3>
+                    <p><strong>Articles:</strong> Informative, engaging content for blogs and websites</p>
+                    <p><strong>Essays:</strong> Structured, academic-style writing with arguments and analysis</p>
+                    
+                    <h3>Need More Help?</h3>
+                    <p>Contact us at: <a href="mailto:support@bloggenerator.com">support@bloggenerator.com</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">Generating your blog...</p>
+        </div>
+
+        <!-- Everen AI Agent -->
+        <div class="everen-agent" id="everenAgent">
+            <div class="everen-toggle" id="everenToggle">
+                <span class="everen-avatar">🤖</span>
+                <span class="everen-name">Everen</span>
+            </div>
+            <div class="everen-chat" id="everenChat">
+                <div class="everen-header">
+                    <div class="everen-header-info">
+                        <span class="everen-avatar-large">🤖</span>
+                        <div>
+                            <h3>Everen AI Assistant</h3>
+                            <p>I'm here to help you with any questions!</p>
+                        </div>
+                    </div>
+                    <button class="close-btn" id="closeEverenChat">&times;</button>
+                </div>
+                <div class="everen-messages" id="everenMessages">
+                    <div class="everen-message bot-message">
+                        <div class="message-content">
+                            <p>Hello! I'm Everen, your AI assistant. I can help you:</p>
+                            <ul>
+                                <li>Understand how to use the blog generator</li>
+                                <li>Answer questions about creating content</li>
+                                <li>Help with Medium integration</li>
+                                <li>Provide tips for better blog posts</li>
+                            </ul>
+                            <p>What would you like to know?</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="everen-input-container">
+                    <input 
+                        type="text" 
+                        id="everenInput" 
+                        class="everen-input" 
+                        placeholder="Ask me anything..."
+                        autocomplete="off"
+                    >
+                    <button class="everen-send-btn" id="everenSendBtn">
+                        <span>➤</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
